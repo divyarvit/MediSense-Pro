@@ -10,7 +10,7 @@ def _get_groq_key():
         return ""
 
 GROQ_URL = "https://api.groq.com/openai/v1/chat/completions"
-MODEL    = "llama-3.3-70b-versatile"
+MODEL    = "openai/gpt-oss-120b"
 
 SYSTEM_PROMPT = """You are Dr. MediSense, a highly experienced AI doctor assistant.
 You are conducting a medical consultation with a patient in India.
@@ -55,7 +55,8 @@ def call_groq(messages):
         for msg in messages:
             api_messages.append({"role": msg["role"], "content": msg["content"]})
         payload = {"model": MODEL, "messages": api_messages,
-                   "temperature": 0.3, "max_tokens": 800}
+                   "temperature": 0.3, "max_tokens": 2000,
+                   "reasoning_effort": "low"}
         headers = {"Authorization": f"Bearer {groq_key}",
                    "Content-Type": "application/json"}
         resp = requests.post(GROQ_URL, headers=headers, json=payload, timeout=30)
@@ -186,7 +187,7 @@ def show():
 
     st.markdown("""<div style="background:#e8f5e9;border-radius:10px;padding:11px 16px;
         border-left:4px solid #43a047;font-size:13px;margin-bottom:16px">
-        ✅ <b>Powered by Groq AI (Llama 3.3 70B)</b> — Dr. MediSense asks intelligent follow-up
+        ✅ <b>Powered by Groq AI (GPT-OSS 120B)</b> — Dr. MediSense asks intelligent follow-up
         questions based on YOUR specific symptoms, not a fixed script. Every consultation is unique.
     </div>""", unsafe_allow_html=True)
 

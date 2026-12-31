@@ -12,8 +12,8 @@ def _get_gemini_key():
 
 def _gemini_url():
     key = _get_gemini_key()
-    return (f"https://generativelanguage.googleapis.com/v1/models/"
-            f"gemini-2.0-flash:generateContent?key={key}")
+    return (f"https://generativelanguage.googleapis.com/v1beta/models/"
+            f"gemini-3.8-flash:generateContent?key={key}")
 
 CATEGORIES = {
     "Skin / Rash":      "skin rash or skin condition",
@@ -72,7 +72,7 @@ def analyse_with_gemini(image_bytes, category_desc, patient_description, duratio
                 {"text": SYSTEM_PROMPT + "\n\n" + prompt}
             ]
         }],
-        "generationConfig": {"temperature": 0.2, "maxOutputTokens": 1000}
+        "generationConfig": {"temperature": 0.2, "maxOutputTokens": 4000}
     }).encode("utf-8")
 
     req = urllib.request.Request(_gemini_url(), data=payload,
@@ -80,7 +80,8 @@ def analyse_with_gemini(image_bytes, category_desc, patient_description, duratio
     try:
         with urllib.request.urlopen(req, timeout=30) as resp:
             data = json.loads(resp.read())
-            raw  = data["candidates"][0]["content"]["parts"][0]["text"]
+            parts = data["candidates"][0]["content"]["parts"]
+            raw  = "".join(p.get("text", "") for p in parts if not p.get("thought"))
             raw  = raw.strip()
             if raw.startswith("```"): raw = raw.split("```")[1]
             if raw.startswith("json"): raw = raw[4:]

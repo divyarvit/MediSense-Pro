@@ -889,14 +889,13 @@ def show():
         sex_n = 1 if sex == "Male" else 0
 
         if st.button("🔍 Run Clinical Heart Disease Assessment", use_container_width=True):
-            from sklearn.preprocessing import StandardScaler
-            raw = np.array([[age,sex_n,cp,trestbps,chol,fbs,restecg,
-                             thalach,exang,oldpeak,slope,ca,thal]], dtype=float)
-            scaler = StandardScaler()
-            # Cleveland dataset mean and std for manual scaling
-            means = np.array([54.4,0.68,0.97,131.6,246.7,0.15,0.99,149.6,0.33,1.04,1.40,0.73,2.31])
-            stds  = np.array([9.04,0.47,1.03,17.52,51.78,0.36,1.00,22.88,0.47,1.16,0.62,1.02,0.61])
-            inp   = (raw - means) / stds
+            # Translate the form's choices into the codes used by datasets/heart.csv
+            cp_code    = [3, 1, 2, 0][cp]       # typical, atypical, non-anginal, asymptomatic
+            ecg_code   = [1, 2, 0][restecg]     # normal, ST-T abnormality, LV hypertrophy
+            slope_code = [2, 1, 0][slope]       # upsloping, flat, downsloping
+            thal_code  = [2, 1, 3][thal]        # normal, fixed defect, reversible defect
+            inp = np.array([[age, sex_n, cp_code, trestbps, chol, fbs, ecg_code,
+                             thalach, exang, oldpeak, slope_code, ca, thal_code]], dtype=float)
             if MODEL is None:
                 st.error("❌ Heart model failed to load. Please check models/heart_disease_model1.sav exists.")
                 st.stop()
@@ -937,7 +936,7 @@ def show():
             tab1, tab2 = st.tabs(["🧠 Explainable AI — Why this result?",
                                    "📄 Full Clinical Report"])
             with tab1:
-                explanation = explain_heart(age, chol, thalach, oldpeak, ca, cp, trestbps, result)
+                explanation = explain_heart(age, chol, thalach, oldpeak, ca, 3 - cp, trestbps, result)
                 render_xai_panel(explanation, "Heart Disease Prediction")
             with tab2:
                 render_clinical_report("Heart Disease", severity, sev_expl, sev_reasons,

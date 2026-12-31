@@ -9,7 +9,7 @@ def _get_groq_key():
         return ""
 
 GROQ_URL = "https://api.groq.com/openai/v1/chat/completions"
-MODEL    = "llama-3.3-70b-versatile"
+MODEL    = "openai/gpt-oss-120b"
 
 def generate_diabetes_explanation(data, risk, score, dtype, flags, g_adjusted):
     age       = data.get("age", 0)
@@ -72,7 +72,8 @@ Return ONLY this JSON, no other text:
             "model": MODEL,
             "messages": [{"role": "user", "content": prompt}],
             "temperature": 0.4,
-            "max_tokens": 1500,
+            "max_tokens": 3000,
+            "reasoning_effort": "low",
         }
         resp = requests.post(GROQ_URL, headers=headers, json=payload, timeout=25)
         if resp.status_code == 200:

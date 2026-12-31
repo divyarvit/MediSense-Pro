@@ -11,17 +11,17 @@
 **VIT Capstone Project · SWE1904 · R. Divya (21MIS0261)**  
 *Guide: Prof. Benjula Anbu Malar M B*
 
-[🚀 Live Demo](#) · [📽️ Demo Video](#) · [📄 Report](#)
-
 </div>
 
 ---
 
 ## 🧠 What is MediSense Pro?
 
-MediSense Pro is a full-stack AI health platform that helps users **screen for 5 major diseases**, chat with an AI doctor, analyse health trends, and manage their family's medical records — all in one app.
+MediSense Pro is an educational health screening app. It screens for diabetes, heart disease and Parkinson's with ML models, checks kidney, thyroid and general symptoms with rules, offers an AI chat, tracks health trends and keeps family records.
 
-Built with real ML models trained on clinical datasets, integrated with **Groq's LLaMA 3.3 70B** for conversational AI and **Google Gemini Vision** for photo-based symptom analysis.
+> ⚠️ A student prototype, not a medical device. It does not diagnose.
+
+Built with real ML models trained on clinical datasets, integrated with **Groq-hosted GPT-OSS 120B** for conversational AI and **Google Gemini Vision** for photo-based symptom analysis.
 
 ---
 
@@ -29,12 +29,12 @@ Built with real ML models trained on clinical datasets, integrated with **Groq's
 
 | Module | Description | AI/ML Used |
 |---|---|---|
-| 🩸 **Diabetes Screener** | Home + clinical ML prediction with glucose trends | Random Forest |
-| ❤️ **Heart Disease** | Emergency triage + Cleveland dataset ML model | Logistic Regression |
-| 🧠 **Parkinson's** | Voice analysis + symptom screener + clinical ML | SVM |
+| 🩸 **Diabetes Screener** | Home + clinical ML prediction with glucose trends | SVM |
+| ❤️ **Heart Disease** | Emergency triage + Cleveland dataset ML model | K-Nearest Neighbours |
+| 🧠 **Parkinson's** | Voice analysis + symptom screener + clinical ML | Random Forest |
 | 🫘 **Kidney Disease** | CKD-EPI eGFR calculator + symptom screener | Rule-based |
 | 🦋 **Thyroid** | Hypo vs Hyperthyroid screener + TSH interpreter | Rule-based |
-| 🤖 **AI Doctor Chat** | Real-time consultation (Llama 3.3 70B via Groq) | LLM |
+| 🤖 **AI Doctor Chat** | Real-time consultation (GPT-OSS 120B via Groq) | LLM |
 | 📸 **Visual Diagnosis** | Photo symptom analysis | Gemini Vision |
 | 📊 **Health Analytics** | Trend charts, risk scores, history | — |
 | 👨‍👩‍👧 **Family Vault** | Multi-member health profile management | — |
@@ -50,8 +50,8 @@ Built with real ML models trained on clinical datasets, integrated with **Groq's
 
 ```
 Frontend    →  Streamlit (multi-page app, custom CSS)
-ML Models   →  scikit-learn (Random Forest, SVM, Logistic Regression)
-Generative  →  Groq API (LLaMA 3.3 70B) · Google Gemini Vision API
+ML Models   →  scikit-learn pipelines (SVM, KNN, Random Forest)
+Generative  →  Groq API (GPT-OSS 120B) · Google Gemini Vision API
 Database    →  SQLite (via custom ORM in utils/database.py)
 PDF         →  ReportLab
 Language    →  Python 3.10+
@@ -98,7 +98,7 @@ medisense_pro/
 
 ### 1. Clone the repo
 ```bash
-git clone https://github.com/YOUR_USERNAME/MediSense-Pro.git
+git clone https://github.com/divyarvit/MediSense-Pro.git
 cd MediSense-Pro
 ```
 
@@ -125,22 +125,28 @@ streamlit run app.py
 ```
 
 ### Demo Login
-| Role | Username | Password |
-|---|---|---|
-| Patient | `demo` | `demo123` |
-| Doctor | `doctor` | `doc123` |
+Username `demo`, password `demo123` (created automatically on first run).
+
+The doctor portal is off until you set `DOCTOR_USER` and `DOCTOR_PASSWORD` in `secrets.toml`.
 
 ---
 
 ## 🤖 ML Models
 
-| Disease | Dataset | Algorithm | Accuracy |
-|---|---|---|---|
-| Diabetes | Pima Indians Dataset | Random Forest | ~78% |
-| Heart Disease | Cleveland Heart Dataset | Logistic Regression | ~85% |
-| Parkinson's | UCI Parkinson's Dataset | SVM | ~90% |
+| Disease | Algorithm | How it was tested | Accuracy | Disease recall | ROC-AUC |
+|---|---|---|---|---|---|
+| Diabetes (Pima, 768 rows) | SVM | 20% held out | 72.7% | 72.2% | 0.81 |
+| Heart disease (Cleveland, 302 rows) | KNN | 20% held out | 82.0% | 78.6% | 0.87 |
+| Parkinson's (UCI voice, 195 recordings, 32 people) | Random Forest | 5-fold, split by person | 76.4% | 86.4% | 0.81 |
 
-> Models are pre-trained and stored in `/models`. Re-train with `python train_models_complete.py`.
+Five algorithms are compared by cross-validated balanced accuracy. Re-train with `python train_models_complete.py`.
+
+### Limitations
+- The datasets are small and narrow (the Pima data covers only women of one community).
+- The Parkinson's model is weak: it recognises fewer than half of healthy people (45.8%), and guessing "Parkinson's" every time would already score 75.4%.
+- Voice features taken from uploaded audio only approximate the clinical PRAAT measurements.
+- The "Why this result" panel uses hand-set clinical thresholds. It does not read the model's internals.
+- `MediSense_Model_Training_Enhanced.ipynb` is the earlier exploration. The script above produces the models the app uses.
 
 ---
 
@@ -149,7 +155,7 @@ streamlit run app.py
 1. Push this repo to GitHub
 2. Go to [share.streamlit.io](https://share.streamlit.io) and connect your GitHub
 3. Select `app.py` as the entry point
-4. Add `GROQ_KEY` and `GEMINI_KEY` in the **Secrets** tab
+4. Add `GROQ_KEY` and `GEMINI_KEY` (and the doctor login, if wanted) in the **Secrets** tab
 5. Click **Deploy** — your app is live! 🎉
 
 ---
@@ -161,8 +167,7 @@ B.Tech Software Engineering · VIT University
 Capstone Project — SWE1904  
 Guide: Prof. Benjula Anbu Malar M B
 
-[![LinkedIn](https://img.shields.io/badge/LinkedIn-Connect-0A66C2?style=flat&logo=linkedin)](https://linkedin.com/in/YOUR_PROFILE)
-[![GitHub](https://img.shields.io/badge/GitHub-Follow-181717?style=flat&logo=github)](https://github.com/YOUR_USERNAME)
+[![GitHub](https://img.shields.io/badge/GitHub-Follow-181717?style=flat&logo=github)](https://github.com/divyarvit)
 
 ---
 
