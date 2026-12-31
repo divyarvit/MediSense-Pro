@@ -45,6 +45,11 @@ def init_db():
             c.execute(col_sql)
         except Exception:
             pass
+    # Demo patient advertised on the login screen
+    c.execute("""INSERT OR IGNORE INTO users(username,password,full_name,age,gender,
+                 blood_group,phone,email,city,created_at) VALUES(?,?,?,?,?,?,?,?,?,?)""",
+              ("demo", hash_pw("demo123"), "Demo Patient", 30, "Female", "O+", "", "",
+               "Vellore", datetime.now().strftime("%Y-%m-%d %H:%M")))
     conn.commit(); conn.close()
 
 def register_user(username, password, full_name, age, gender, blood_group, phone, email, city):

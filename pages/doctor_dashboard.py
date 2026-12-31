@@ -15,9 +15,18 @@ MODULE_ICONS = {"General Diagnosis":"🔬","Diabetes Prediction":"🩸",
                 "BMI Calculator":"⚖️","AI Doctor Chat":"🤖",
                 "Visual Symptom Analysis":"📸"}
 
-import hashlib as _hl
-def _dhash(p): return _hl.sha256(("medisense_vit_2024"+p).encode()).hexdigest()
-DEMO_DOCTOR = {"username":"doctor","password_hash":_dhash("doc123"),"name":"Dr. Priya Sharma"}
+import hmac
+
+def _doctor_account():
+    """Read the doctor login from .streamlit/secrets.toml. None means the portal is off."""
+    try:
+        user, password = st.secrets["DOCTOR_USER"], st.secrets["DOCTOR_PASSWORD"]
+    except Exception:
+        return None
+    if not user or not password:
+        return None
+    return {"username": str(user), "password": str(password),
+            "name": str(st.secrets.get("DOCTOR_NAME", "Doctor"))}
 
 def get_all_patients_reports():
     conn = get_conn(); c = conn.cursor()
@@ -57,8 +66,13 @@ def show():
             border-left:5px solid #1565c0;margin-bottom:20px;font-size:14px">
             🏥 <b>This is the Doctor's View</b> — Doctors log in here to review all patient
             AI assessments, prioritised by severity, and add clinical notes.
-            <br><br>Demo credentials: username <code>doctor</code> / password <code>doc123</code>
         </div>""", unsafe_allow_html=True)
+
+        account = _doctor_account()
+        if account is None:
+            st.info("The doctor portal is turned off. Set DOCTOR_USER and DOCTOR_PASSWORD "
+                    "in .streamlit/secrets.toml to turn it on.")
+            return
 
         _, col, _ = st.columns([1,1.4,1])
         with col:
@@ -66,12 +80,13 @@ def show():
                 box-shadow:0 4px 20px rgba(0,0,0,0.1);border-top:4px solid #1565c0">
                 <h3 style="color:#1565c0;margin:0 0 16px">👨‍⚕️ Doctor Login</h3>""",
                 unsafe_allow_html=True)
-            doc_user = st.text_input("👤 Doctor Username", placeholder="doctor")
-            doc_pass = st.text_input("🔒 Password", type="password", placeholder="doc123")
+            doc_user = st.text_input("👤 Doctor Username", placeholder="Username")
+            doc_pass = st.text_input("🔒 Password", type="password", placeholder="Password")
             if st.button("🔐 Login as Doctor", use_container_width=True):
-                if doc_user == DEMO_DOCTOR["username"] and _dhash(doc_pass) == DEMO_DOCTOR["password_hash"]:
+                if (hmac.compare_digest(doc_user.encode(), account["username"].encode())
+                        and hmac.compare_digest(doc_pass.encode(), account["password"].encode())):
                     st.session_state.doctor_logged_in = True
-                    st.session_state.doctor_name = DEMO_DOCTOR["name"]
+                    st.session_state.doctor_name = account["name"]
                     st.rerun()
                 else:
                     st.error("❌ Invalid doctor credentials.")
